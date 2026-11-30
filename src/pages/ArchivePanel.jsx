@@ -121,20 +121,16 @@ export function ArchivePanel({ campId, student, behavior = false }) {
       </fieldset>
       <fieldset disabled={exporting}>
         <legend>{behavior ? '行为类型' : '附加数据'}</legend>
-        {behavior ? (
-          <select className="filter-select" aria-label="行为类型" value={kinds[0] || ''}
-            onChange={(event) => setKinds(event.target.value ? [event.target.value] : [])}>
-            <option value="">选择类型</option>
-            {sourceOptions.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-          </select>
-        ) : (
-          <div className="archive-options">
-            {sourceOptions.map(({ id, label }) => <label className="archive-option" key={id}>
-              <input type="checkbox" checked={kinds.includes(id)}
-                onChange={(event) => setKinds(event.target.checked ? [...kinds, id] : kinds.filter((value) => value !== id))} />{label}</label>)}
-            {!sourceOptions.length ? <span className="muted">无可选附加数据</span> : null}
-          </div>
-        )}
+        <div className="archive-options">
+          {sourceOptions.map(({ id, label }) => <label className="archive-option" key={id}>
+            <input type="checkbox" checked={kinds.includes(id)}
+              onChange={(event) => {
+                const checked = event.target.checked;
+                setKinds(current => checked ? [...current, id] : current.filter(value => value !== id));
+                setNotice('');
+              }} />{label}</label>)}
+          {!sourceOptions.length ? <span className="muted">{behavior ? '无可选行为类型' : '无可选附加数据'}</span> : null}
+        </div>
       </fieldset>
       {!behavior && !cross && anchor.contacts ? (
         <label className="archive-option">手机号

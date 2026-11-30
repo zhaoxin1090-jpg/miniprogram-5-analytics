@@ -1,7 +1,7 @@
 import React from 'react';
 import { Download } from 'lucide-react';
 import { exportCohortUsers, fetchCohortUsers } from '../lib/analyticsApi.js';
-import { studentName, studentPhone } from '../lib/format.js';
+import { studentName, studentPhone, taskTypeLabel } from '../lib/format.js';
 import { makeRosterWorkbook, rosterDate, rosterEnrollmentLabel, scholarshipLabel } from '../lib/roster.js';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { StateBlock } from '../components/StateBlock.jsx';
@@ -20,6 +20,7 @@ function CohortRoster({ campId, onCampIdChange, camps }) {
   const [selected, setSelected] = React.useState(null);
   const [sortDirection, setSortDirection] = React.useState('desc');
   const [enrollmentType, setEnrollmentType] = React.useState('');
+  const [day, setDay] = React.useState('');
   const [selection, setSelection] = React.useState({ all: false, ids: [] });
   const [queueScope, setQueueScope] = React.useState('selected');
   const [refresh, setRefresh] = React.useState(0);
@@ -42,12 +43,12 @@ function CohortRoster({ campId, onCampIdChange, camps }) {
     let active = true;
     setLoading(true);
     setError('');
-    fetchCohortUsers(campId.trim(), page, pageSize, sortDirection, enrollmentType)
+    fetchCohortUsers(campId.trim(), page, pageSize, sortDirection, enrollmentType, day)
       .then((result) => { if (active) setData(result); })
       .catch((err) => { if (active) setError(err.message || '数据加载失败，请稍后重试'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [campId, page, sortDirection, enrollmentType, refresh]);
+  }, [campId, page, sortDirection, enrollmentType, day, refresh]);
 
   async function downloadRoster() {
     setExporting(true);
@@ -78,6 +79,8 @@ function CohortRoster({ campId, onCampIdChange, camps }) {
   }
 
   const items = data?.items || [];
+  const courseDays = data?.course_days || [];
+  const dayTasks = data?.day_tasks || [];
   const selectedCount = selection.all ? Math.max(0, (data?.total || 0) - selection.ids.length) : selection.ids.length;
   const checked = (id) => selection.all !== selection.ids.includes(id);
   function toggle(ids, enabled) {
@@ -119,6 +122,17 @@ function CohortRoster({ campId, onCampIdChange, camps }) {
         <div className="panel-header">
           <h3 className="panel-title">学员列表</h3>
           <div className="roster-actions">
+            {courseDays.length > 0 && <label className="roster-day-filter">学习日
+              <select className="filter-select" aria-label="学习日" value={day} onChange={event => {
+                setDay(event.target.value);
+                setPage(0);
+              }}>
+                <option value="">全部（累计）</option>
+                {courseDays.map(({ day_number, title }) => <option key={day_number} value={day_number}>
+                  {day_number === 0 ? '开营准备' : `第 ${day_number} 天`}{title ? ` · ${title}` : ''}
+                </option>)}
+              </select>
+            </label>}
             <span className="muted">共 {data?.total ?? '—'} 人</span>
             {data?.read_at_ms ? <span className="muted">数据读取于 {rosterDate(data.read_at_ms)}</span> : null}
             {data?.can_export ? (
@@ -150,9 +164,11 @@ function CohortRoster({ campId, onCampIdChange, camps }) {
         {notice ? <p className="roster-notice" role={notice.failed ? 'alert' : 'status'}>{notice.text}</p> : null}
         {loading ? <StateBlock type="loading" title="数据加载中..." /> : null}
         {error ? <StateBlock type="error" title={error} /> : null}
+        {!loading && !error && day !== '' &&
+          <p className="roster-notice muted">{dayTasks.length ? '任务完成时间（北京时间）' : '所选学习日暂无任务'}</p>}
         {!loading && !error && items.length === 0 ? <StateBlock title="当前营期暂无学员数据" /> : null}
         {!loading && !error && items.length > 0 ? (
-          <div className="panel-body">
+          <div className="panel-body analysis-table-scroll" tabIndex={0} role="region" aria-label="学员列表">
             <table className="table">
               <thead>
                 <tr>
@@ -179,6 +195,9 @@ function CohortRoster({ campId, onCampIdChange, camps }) {
                   <th>距离达标还差</th>
                   <th>奖学金状态</th>
                   <th>最近打卡</th>
+                  {dayTasks.map(task => <th key={task.task_id} className="roster-task-column">
+                    {taskTypeLabel(task.task_type)}{task.title ? <div className="muted">{task.title}</div> : null}
+                  </th>)}
                   <th>操作</th>
                 </tr>
               </thead>
@@ -203,6 +222,14 @@ function CohortRoster({ campId, onCampIdChange, camps }) {
                       </span>
                     </td>
                     <td>{rosterDate(item.last_checkin_at_ms)}</td>
+                    {dayTasks.map(task => {
+                      const times = item.day_task_times || {};
+                      const time = times[task.task_id];
+                      return <td key={task.task_id} className="nowrap">{
+                        !Object.hasOwn(times, task.task_id) ? <span className="muted">未完成</span>
+                          : time == null ? '已完成（无时间）' : rosterDate(time)
+                      }</td>;
+                    })}
                     <td>
                       <button className="ghost-button" type="button" onClick={() => setSelected(item)}>
                         查看详情

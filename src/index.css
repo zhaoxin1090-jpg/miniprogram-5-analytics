@@ -431,6 +431,21 @@ button {
   margin: 8px 16px;
 }
 
+.roster-day-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.roster-day-filter select {
+  max-width: 220px;
+}
+
+.analysis-table-scroll .table .roster-task-column {
+  min-width: 140px;
+  overflow-wrap: anywhere;
+}
+
 .analysis-table-scroll {
   overflow-x: auto;
 }

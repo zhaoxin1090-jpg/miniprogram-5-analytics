@@ -8,13 +8,14 @@ export function fetchCamps() {
   return callFunction('analyticsCamps', {});
 }
 
-export function fetchCohortUsers(campId, page = 0, pageSize = 20, sort = 'asc', enrollmentType = '') {
+export function fetchCohortUsers(campId, page = 0, pageSize = 20, sort = 'asc', enrollmentType = '', day = '') {
   return callFunction('analyticsCohortUsers', {
     camp_id: campId,
     page,
     page_size: pageSize,
     sort,
     enrollment_type: enrollmentType,
+    ...(day === '' ? {} : { day_number: Number(day) }),
   });
 }
 
