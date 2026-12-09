@@ -1,0 +1,30 @@
+.growth-query { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; margin-bottom: 16px; }
+.growth-query form, .growth-query label, .growth-pager { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.growth-query label select { min-width: 0; max-width: 100%; }
+.growth-pager { margin: 8px 0; }
+.growth-review { border-top: 1px solid #cadad4; background: #fff; }
+.growth-review summary { cursor: pointer; padding: 16px; overflow-wrap: anywhere; }
+.growth-review summary span { margin-inline-start: 12px; color: #536c65; }
+.growth-review-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 0 16px 16px; }
+.growth-review-body fieldset { margin: 0; border: 0; padding: 0; min-inline-size: 0; }
+.growth-source { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+.growth-option { display: flex; align-items: flex-start; gap: 8px; padding: 10px 0; border-bottom: 1px solid #e0e9e5; }
+.growth-option span span, .growth-option span small { display: block; }
+.growth-option small { color: #536c65; margin: 2px 0; }
+.growth-review-body .primary-button { margin-top: 12px; }
+@media (max-width: 800px) { .growth-review-body { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  body:has(.app-shell--growth) { min-width: 0; }
+  .app-shell.app-shell--growth { display: block; }
+  .app-shell--growth .sidebar { width: auto; }
+  .app-shell--growth .brand { display: none; }
+  .app-shell--growth .nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px; }
+  .app-shell--growth .nav-button { width: auto; flex: 0 0 auto; margin: 0; padding: 8px; }
+  .app-shell--growth .sidebar-footer { display: flex; gap: 8px; align-items: center; padding: 0 8px 8px; }
+  .app-shell--growth .logout-button { width: auto; margin: 0; }
+  .app-shell--growth .main-panel { padding: 16px; }
+  .growth-query form, .growth-query label { width: 100%; }
+  .growth-query form input, .growth-query label select { flex: 1; min-width: 0; width: 100%; }
+  .growth-query form button, .growth-query label { white-space: nowrap; }
+  .growth-review summary span { display: block; margin-inline-start: 0; }
+}
